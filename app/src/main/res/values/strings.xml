@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LiveSync</string>
+    <!-- Android zeigt diesen Namen in der Kopfzeile aller unserer Benachrichtigungen -->
+    <string name="notification_header">Live</string>
 
     <!-- Tile -->
     <string name="tile_label">LiveSync</string>
@@ -77,8 +79,8 @@
     <string name="flashlight_turn_on">Einschalten</string>
     <string name="flashlight_turn_off">Ausschalten</string>
     <string name="flashlight_problem">Geht gerade nicht. Nutzt eine andere App die Kamera?</string>
-    <string name="flashlight_on">An - zum Ausschalten tippen</string>
-    <string name="flashlight_off">Aus - zum Einschalten tippen</string>
+    <string name="flashlight_on">An</string>
+    <string name="flashlight_off">Aus</string>
 
     <!-- Netspeed-Service -->
     <string name="netspeed_title">Netzwerk</string>

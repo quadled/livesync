@@ -118,6 +118,9 @@ class FlashlightService : Service() {
             .setContentIntent(toggle)
             .addAction(0, getString(if (isOn) R.string.flashlight_turn_off else R.string.flashlight_turn_on), toggle)
             .setOnlyAlertOnce(true)
+            // Kein Popup, nur Capsule
+            .setGroup("own:flashlight")
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setOngoing(true)
             .addExtras(LiveUpdateManager.promotedExtras(if (isOn) "An" else "Aus"))
             .build()

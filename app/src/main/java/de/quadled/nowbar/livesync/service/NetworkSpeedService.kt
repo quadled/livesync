@@ -82,6 +82,9 @@ class NetworkSpeedService : Service() {
             .setContentText("\u2b07 $down   \u2b06 $up")
             .setContentIntent(settings)
             .setOnlyAlertOnce(true)
+            // Kein Popup, nur Capsule
+            .setGroup("own:network")
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .addExtras(LiveUpdateManager.promotedExtras(down))
