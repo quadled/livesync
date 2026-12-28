@@ -204,6 +204,12 @@ object LiveUpdateManager {
         }
     }
 
+    /** Keys aller Originale, deren Capsule gerade angezeigt wird. */
+    fun mirroredKeys(ctx: Context): List<String> =
+        ctx.getSystemService(NotificationManager::class.java).activeNotifications
+            .filter { it.id == MIRROR_ID }
+            .mapNotNull { it.tag }
+
     fun cancelMirror(ctx: Context, key: String) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.cancel(key, MIRROR_ID)

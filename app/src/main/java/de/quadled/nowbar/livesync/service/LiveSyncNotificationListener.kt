@@ -1,6 +1,9 @@
 package de.quadled.nowbar.livesync.service
 
 import android.app.Notification
+import android.content.ComponentName
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -21,15 +24,53 @@ import de.quadled.nowbar.livesync.receiver.OtpCopyReceiver
  */
 class LiveSyncNotificationListener : NotificationListenerService() {
 
+    private val handler = Handler(Looper.getMainLooper())
+
+    /**
+     * Sicherheitsnetz: Vergleicht die Capsules mit den echten Benachrichtigungen.
+     * onNotificationRemoved geht verloren, wenn das System LiveSync gerade angehalten hat.
+     * Laeuft nur, solange Capsules sichtbar sind.
+     */
+    private val sweep = object : Runnable {
+        override fun run() {
+            val remaining = try {
+                removeStale()
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "Abgleich fehlgeschlagen", e)
+                true
+            }
+            if (remaining && instance != null) handler.postDelayed(this, SWEEP_MS)
+        }
+    }
+
+    /** true, wenn danach noch Capsules da sind. */
+    private fun removeStale(): Boolean {
+        val mirrored = LiveUpdateManager.mirroredKeys(this)
+        if (mirrored.isEmpty()) return false
+        val alive = activeNotifications.mapTo(HashSet()) { it.key }
+        val stale = mirrored.filter { it !in alive }
+        stale.forEach { LiveUpdateManager.cancelMirror(this, it) }
+        return stale.size < mirrored.size
+    }
+
+    private fun scheduleSweep(delay: Long) {
+        handler.removeCallbacks(sweep)
+        handler.postDelayed(sweep, delay)
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
+        scheduleSweep(0)
         Log.i(TAG, "Notification-Listener verbunden")
     }
 
     override fun onListenerDisconnected() {
         instance = null
+        handler.removeCallbacks(sweep)
         super.onListenerDisconnected()
+        // Hat das System die Verbindung getrennt, gleich wieder verbinden
+        requestRebind(ComponentName(this, LiveSyncNotificationListener::class.java))
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -46,6 +87,7 @@ class LiveSyncNotificationListener : NotificationListenerService() {
 
         try {
             LiveUpdateManager.mirrorFromNotification(this, sbn)
+            scheduleSweep(SWEEP_MS)
         } catch (t: Throwable) {
             Log.e(TAG, "Spiegeln fehlgeschlagen: ${t.message}", t)
         }
@@ -61,6 +103,7 @@ class LiveSyncNotificationListener : NotificationListenerService() {
         if (sbn.packageName == packageName) return
         // Capsule entfernen sobald Original weg ist
         LiveUpdateManager.cancelMirror(this, sbn.key)
+        scheduleSweep(500)
     }
 
     private fun isOngoingMedia(sbn: StatusBarNotification): Boolean {
@@ -69,6 +112,7 @@ class LiveSyncNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "LiveSyncNL"
+        private const val SWEEP_MS = 3_000L
 
         @Volatile
         private var instance: LiveSyncNotificationListener? = null
