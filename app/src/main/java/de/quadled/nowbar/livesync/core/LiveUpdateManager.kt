@@ -98,17 +98,7 @@ object LiveUpdateManager {
         val uri = Uri.fromParts("livesync", sbn.key, null)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
-        val wrappedClick = PendingIntent.getActivity(
-            ctx, 0,
-            Intent(ctx, CapsuleClickActivity::class.java).apply {
-                data = uri
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                putExtra(CapsuleClickActivity.EXTRA_KEY, sbn.key)
-                putExtra(CapsuleClickActivity.EXTRA_PACKAGE, sbn.packageName)
-                putExtra(CapsuleClickActivity.EXTRA_INTENT, original.contentIntent)
-            },
-            flags
-        )
+        val wrappedClick = openAndDismiss(ctx, sbn, original.contentIntent, "tap")
         val wrappedDelete = PendingIntent.getBroadcast(
             ctx, 0,
             Intent(ctx, CapsuleDeleteReceiver::class.java).apply {
@@ -155,6 +145,15 @@ object LiveUpdateManager {
         // Knoepfe der Original-App mitnehmen, z.B. "Antworten" und "Als gelesen markieren"
         val actions = original.actions.orEmpty().mapNotNull {
             runCatching { NotificationCompat.Action.Builder.fromAndroidAction(it).build() }.getOrNull()
+        }.mapIndexed { index, action ->
+            // Knoepfe, die eine App oeffnen ("Ansehen"), raeumen danach ebenfalls auf.
+            // "Antworten" und Knoepfe im Hintergrund bleiben unveraendert.
+            val target = action.actionIntent
+            if (target != null && target.isActivity && action.remoteInputs.isNullOrEmpty()) {
+                NotificationCompat.Action.Builder(
+                    action.iconCompat, action.title, openAndDismiss(ctx, sbn, target, "action$index")
+                ).build()
+            } else action
         }
         actions.forEach { builder.addAction(it) }
 
@@ -174,6 +173,21 @@ object LiveUpdateManager {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(sbn.key, MIRROR_ID, builder.build())
     }
+
+    /** Oeffnet das Ziel und entfernt danach Capsule und Original-Benachrichtigung. */
+    private fun openAndDismiss(
+        ctx: Context, sbn: StatusBarNotification, target: PendingIntent?, id: String
+    ): PendingIntent = PendingIntent.getActivity(
+        ctx, 0,
+        Intent(ctx, CapsuleClickActivity::class.java).apply {
+            data = Uri.fromParts("livesync", sbn.key, id) // eindeutig pro Knopf
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            putExtra(CapsuleClickActivity.EXTRA_KEY, sbn.key)
+            putExtra(CapsuleClickActivity.EXTRA_PACKAGE, sbn.packageName)
+            putExtra(CapsuleClickActivity.EXTRA_INTENT, target)
+        },
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
     private fun appName(ctx: Context, pkg: String): String = runCatching {
         val pm = ctx.packageManager
