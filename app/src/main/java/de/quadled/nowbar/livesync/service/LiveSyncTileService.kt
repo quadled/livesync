@@ -18,11 +18,6 @@ class LiveSyncTileService : TileService() {
     override fun onClick() {
         super.onClick()
         AppPreferences.masterEnabled = !AppPreferences.masterEnabled
-        if (AppPreferences.masterEnabled) {
-            KeepAliveService.start(this)
-        } else {
-            KeepAliveService.stop(this)
-        }
         refreshTile()
     }
 

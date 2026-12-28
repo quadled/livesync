@@ -10,7 +10,6 @@ Deutsche, nativ in Kotlin geschriebene Alternative zu Samsungs LiveBridge. Spieg
 - Eigene Capsules: **Taschenlampe** (Klick toggelt, Capsule bleibt), **Netzwerk-Geschwindigkeit** (live Download/Upload)
 - **OTP-Codes** aus Benachrichtigungen werden automatisch in die Zwischenablage kopiert
 - **Quick Settings Tile** zum schnellen Ein-/Ausschalten
-- Keep-Alive-Service gegen System-Kills
 - UI komplett in Jetpack Compose, komplett deutsch
 - Dynamic Color (Material You)
 
@@ -47,7 +46,6 @@ app/src/main/
 │   │   └── LiveUpdateManager.kt          # Baut die Spiegel-Capsules
 │   ├── service/
 │   │   ├── LiveSyncNotificationListener  # Haupt-Listener (Spiegeln & Sync-Fix)
-│   │   ├── KeepAliveService              # Foreground-Service gegen System-Kills
 │   │   ├── LiveSyncTileService           # Quick Settings Tile
 │   │   ├── FlashlightService             # Taschenlampen-Capsule
 │   │   └── NetworkSpeedService           # Netzwerk-Speed-Capsule

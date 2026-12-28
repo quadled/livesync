@@ -47,7 +47,8 @@ fun NowBarCard() {
             if (OneUi.needsDeveloperOption) {
                 Text(stringResource(R.string.nowbar_devoption), style = MaterialTheme.typography.bodySmall)
             }
-            if (!allowed) {
+            // One UI vor 8.5 meldet hier immer "aus", auch wenn es funktioniert
+            if (!allowed && !OneUi.needsDeveloperOption) {
                 Text(stringResource(R.string.nowbar_denied), style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { openPromotionSettings(ctx) }) {
                     Text(stringResource(R.string.nowbar_allow))
@@ -59,10 +60,12 @@ fun NowBarCard() {
                     result = null
                     LiveUpdateManager.postTest(ctx)
                     delay(1200)
-                    result = when (LiveUpdateManager.isTestPromoted(ctx)) {
-                        true -> R.string.nowbar_ok
-                        false -> R.string.nowbar_not_promoted
-                        null -> R.string.nowbar_blocked
+                    val promoted = LiveUpdateManager.isTestPromoted(ctx)
+                    result = when {
+                        promoted == null -> R.string.nowbar_blocked
+                        promoted -> R.string.nowbar_ok
+                        OneUi.needsDeveloperOption -> R.string.nowbar_sent
+                        else -> R.string.nowbar_not_promoted
                     }
                 }
             }) { Text(stringResource(R.string.nowbar_test)) }

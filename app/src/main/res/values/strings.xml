@@ -12,12 +12,7 @@
     <string name="channel_mirror_desc">Benachrichtigungen die als Live-Update in der Now Bar gezeigt werden</string>
     <string name="channel_own_name">Eigene Capsules</string>
     <string name="channel_own_desc">Taschenlampe, Netzwerk-Geschwindigkeit und andere eigene Live-Updates</string>
-    <string name="channel_keepalive_name">Dienst-Status</string>
-    <string name="channel_keepalive_desc">Hält die App im Hintergrund damit Live-Updates zuverlässig funktionieren</string>
 
-    <!-- Keep-Alive -->
-    <string name="keepalive_title">LiveSync aktiv</string>
-    <string name="keepalive_text">Benachrichtigungen werden in die Now Bar gespiegelt</string>
 
     <!-- Home Screen -->
     <string name="home_master_title">LiveSync aktiv</string>
@@ -47,12 +42,13 @@
     <!-- Now Bar -->
     <string name="nowbar_title">Now Bar</string>
     <string name="nowbar_version">One UI %1$s</string>
-    <string name="nowbar_devoption">Auf deiner One-UI-Version musst du das einmal freischalten: Einstellungen → Entwickleroptionen → „Live-Benachrichtigungen für alle Apps“ einschalten.</string>
+    <string name="nowbar_devoption">Auf deiner One-UI-Version musst du das einmal freischalten: Einstellungen → Entwickleroptionen → „Live-Benachrichtig. für alle Apps“ einschalten.</string>
     <string name="nowbar_denied">Live-Updates sind für LiveSync ausgeschaltet.</string>
     <string name="nowbar_allow">Live-Updates erlauben</string>
     <string name="nowbar_test">Now Bar testen</string>
     <string name="nowbar_ok">Android hat den Test als Live-Update angenommen. Er sollte jetzt 30 Sekunden in der Now Bar stehen.</string>
     <string name="nowbar_not_promoted">Der Test kam an, aber Android zeigt ihn nur als normale Benachrichtigung.</string>
+    <string name="nowbar_sent">Test gesendet. Steht oben neben der Uhr „Test“, klappt alles. Sonst bitte die Entwickleroption prüfen.</string>
     <string name="nowbar_blocked">Der Test kam nicht an. Bitte Benachrichtigungen für LiveSync erlauben.</string>
     <string name="test_title">LiveSync Test</string>
     <string name="test_text">Wenn du das in der Now Bar siehst, klappt alles</string>
@@ -78,6 +74,9 @@
 
     <!-- Flashlight-Service -->
     <string name="flashlight_title">Taschenlampe</string>
+    <string name="flashlight_turn_on">Einschalten</string>
+    <string name="flashlight_turn_off">Ausschalten</string>
+    <string name="flashlight_problem">Geht gerade nicht. Nutzt eine andere App die Kamera?</string>
     <string name="flashlight_on">An - zum Ausschalten tippen</string>
     <string name="flashlight_off">Aus - zum Einschalten tippen</string>
 

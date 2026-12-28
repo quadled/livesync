@@ -24,6 +24,7 @@ object LiveUpdateManager {
 
     private const val MIRROR_ID = 4001
 
+    private const val CHIP_MAX = 9
     private const val TEST_ID = 4002
 
     /**
@@ -66,8 +67,9 @@ object LiveUpdateManager {
         val original = sbn.notification ?: return
         val extras = original.extras
 
+        val appName = appName(ctx, sbn.packageName)
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-            ?: sbn.packageName
+            ?: appName
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
 
         // data macht die PendingIntents pro Notification eindeutig
@@ -102,7 +104,11 @@ object LiveUpdateManager {
             .setDeleteIntent(wrappedDelete)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addExtras(promotedExtras(title))
+            .addExtras(promotedExtras(chipText(appName)))
+            .setSubText(appName)
+            // Das Popup kommt schon von der Original-App, die Capsule bleibt still
+            .setGroup("mirror:" + sbn.key)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setShowWhen(true)
             .setWhen(sbn.postTime)
 
@@ -118,6 +124,21 @@ object LiveUpdateManager {
 
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(sbn.key, MIRROR_ID, builder.build())
+    }
+
+    private fun appName(ctx: Context, pkg: String): String = runCatching {
+        val pm = ctx.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
+
+    /** Ist der Text zu lang, zeigt Android neben der Uhr nur noch das Icon. */
+    private fun chipText(name: String): String {
+        val first = name.substringBefore(' ')
+        return when {
+            name.length <= CHIP_MAX -> name
+            first.length in 3..CHIP_MAX -> first
+            else -> name.take(CHIP_MAX - 1) + "…"
+        }
     }
 
     fun cancelMirror(ctx: Context, key: String) {

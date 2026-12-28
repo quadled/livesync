@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import de.quadled.nowbar.livesync.service.KeepAliveService
+import de.quadled.nowbar.livesync.core.AppPreferences
+import de.quadled.nowbar.livesync.service.FlashlightService
 import de.quadled.nowbar.livesync.service.LiveSyncNotificationListener
+import de.quadled.nowbar.livesync.service.NetworkSpeedService
 import de.quadled.nowbar.livesync.ui.AppNavHost
 import de.quadled.nowbar.livesync.ui.theme.LiveSyncTheme
 
@@ -26,9 +28,9 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
-        if (isNotificationListenerEnabled()) {
-            KeepAliveService.start(this)
-        }
+        // Nach einem Update oder Neustart laufen die eigenen Capsules sonst nicht weiter
+        if (AppPreferences.flashlightEnabled) FlashlightService.start(this, turnOn = false)
+        if (AppPreferences.networkSpeedEnabled) NetworkSpeedService.start(this)
 
         setContent {
             LiveSyncTheme {

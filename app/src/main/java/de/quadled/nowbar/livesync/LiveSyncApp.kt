@@ -38,17 +38,8 @@ class LiveSyncApp : Application() {
             setShowBadge(false)
         }
 
-        // Kanal fuer den Keep-Alive-Service
-        val keepAliveChannel = NotificationChannel(
-            CHANNEL_KEEP_ALIVE,
-            getString(R.string.channel_keepalive_name),
-            NotificationManager.IMPORTANCE_MIN
-        ).apply {
-            description = getString(R.string.channel_keepalive_desc)
-            setShowBadge(false)
-        }
-
-        nm.createNotificationChannels(listOf(mirrorChannel, ownChannel, keepAliveChannel))
+        nm.createNotificationChannels(listOf(mirrorChannel, ownChannel))
+        nm.deleteNotificationChannel(OLD_CHANNEL_KEEP_ALIVE)
     }
 
     companion object {
@@ -57,6 +48,6 @@ class LiveSyncApp : Application() {
 
         const val CHANNEL_MIRROR = "livesync_mirror"
         const val CHANNEL_OWN = "livesync_own"
-        const val CHANNEL_KEEP_ALIVE = "livesync_keepalive"
+        private const val OLD_CHANNEL_KEEP_ALIVE = "livesync_keepalive"
     }
 }

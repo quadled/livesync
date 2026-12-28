@@ -55,16 +55,6 @@
             </intent-filter>
         </service>
 
-        <!-- Keep-Alive damit die App nicht gekillt wird -->
-        <service
-            android:name=".service.KeepAliveService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Haelt den Notification-Listener aktiv damit Live-Updates in der Now Bar zuverlaessig funktionieren." />
-        </service>
-
         <!-- Taschenlampen-Capsule -->
         <service
             android:name=".service.FlashlightService"

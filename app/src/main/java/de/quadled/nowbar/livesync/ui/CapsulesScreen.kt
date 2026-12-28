@@ -45,7 +45,7 @@ fun CapsulesScreen(onBack: () -> Unit) {
                 onChange = {
                     flash = it
                     AppPreferences.flashlightEnabled = it
-                    if (it) FlashlightService.start(ctx) else FlashlightService.stop(ctx)
+                    if (it) FlashlightService.start(ctx, turnOn = true) else FlashlightService.stop(ctx)
                 }
             )
             ToggleCard(
