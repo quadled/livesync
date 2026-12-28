@@ -41,6 +41,7 @@ app/src/main/
 ├── java/de/quadled/nowbar/livesync/
 │   ├── LiveSyncApp.kt                    # Application, Notification-Channels
 │   ├── MainActivity.kt                   # Entry-Point, Permission-Check
+│   ├── CapsuleClickActivity.kt           # Klick → Original-App + Cancel
 │   ├── core/
 │   │   ├── AppPreferences.kt             # SharedPrefs-Wrapper
 │   │   └── LiveUpdateManager.kt          # Baut die Spiegel-Capsules
@@ -51,9 +52,7 @@ app/src/main/
 │   │   ├── FlashlightService             # Taschenlampen-Capsule
 │   │   └── NetworkSpeedService           # Netzwerk-Speed-Capsule
 │   ├── receiver/
-│   │   ├── CapsuleClickReceiver          # Klick → Original-Intent + Cancel
 │   │   ├── CapsuleDeleteReceiver         # User-Wegwisch → Cleanup
-│   │   ├── FlashlightToggleReceiver      # Taschenlampe toggeln
 │   │   └── OtpCopyReceiver               # OTP-Auto-Copy
 │   └── ui/
 │       ├── theme/Theme.kt                # Material 3 + Dynamic Color

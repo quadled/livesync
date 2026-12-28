@@ -1,6 +1,7 @@
 package de.quadled.nowbar.livesync.service
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -8,9 +9,11 @@ import android.net.TrafficStats
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import de.quadled.nowbar.livesync.LiveSyncApp
 import de.quadled.nowbar.livesync.R
+import de.quadled.nowbar.livesync.core.LiveUpdateManager
 
 /**
  * Zeigt Live-Download/Upload-Geschwindigkeit in der Now Bar.
@@ -68,18 +71,21 @@ class NetworkSpeedService : Service() {
     }
 
     private fun buildNotification(down: String, up: String): Notification {
-        val n = NotificationCompat.Builder(this, LiveSyncApp.CHANNEL_OWN)
+        // Klick oeffnet die Netzwerk-Einstellungen
+        val settings = PendingIntent.getActivity(
+            this, 0, Intent(Settings.ACTION_WIRELESS_SETTINGS),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, LiveSyncApp.CHANNEL_OWN)
             .setSmallIcon(R.drawable.ic_network)
             .setContentTitle(getString(R.string.netspeed_title))
             .setContentText("\u2b07 $down   \u2b06 $up")
+            .setContentIntent(settings)
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addExtras(LiveUpdateManager.promotedExtras())
             .build()
-        try {
-            val f = Notification::class.java.getDeclaredField("FLAG_PROMOTED_ONGOING").getInt(null)
-            n.flags = n.flags or f
-        } catch (_: Exception) {}
-        return n
     }
 
     companion object {

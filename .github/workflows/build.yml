@@ -37,6 +37,13 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle-
 
+      # Gleicher Debug-Key fuer alle Builds, sonst sind keine Updates moeglich
+      - name: Cache Debug-Keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: livesync-debug-keystore-v1
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace
 

@@ -11,7 +11,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import de.quadled.nowbar.livesync.LiveSyncApp
 import de.quadled.nowbar.livesync.R
-import de.quadled.nowbar.livesync.receiver.FlashlightToggleReceiver
+import de.quadled.nowbar.livesync.core.LiveUpdateManager
 
 /**
  * Zeigt eine Taschenlampen-Capsule in der Now Bar.
@@ -26,7 +26,7 @@ class FlashlightService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_UPDATE -> updateNotification()
+            ACTION_TOGGLE -> setFlashlight(!isOn)
             ACTION_STOP -> {
                 setFlashlight(false)
                 stopSelf()
@@ -36,9 +36,9 @@ class FlashlightService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val toggleIntent = PendingIntent.getBroadcast(
+        val toggleIntent = PendingIntent.getForegroundService(
             this, 0,
-            Intent(this, FlashlightToggleReceiver::class.java),
+            Intent(this, FlashlightService::class.java).setAction(ACTION_TOGGLE),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -51,7 +51,8 @@ class FlashlightService : Service() {
             .setContentIntent(toggleIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build().also { promote(it) }
+            .addExtras(LiveUpdateManager.promotedExtras())
+            .build()
     }
 
     private fun updateNotification() {
@@ -73,16 +74,9 @@ class FlashlightService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun promote(n: Notification) {
-        try {
-            val f = Notification::class.java.getDeclaredField("FLAG_PROMOTED_ONGOING").getInt(null)
-            n.flags = n.flags or f
-        } catch (_: Exception) {}
-    }
-
     companion object {
         private const val NOTIF_ID = 2001
-        const val ACTION_UPDATE = "de.quadled.nowbar.livesync.FLASH_UPDATE"
+        const val ACTION_TOGGLE = "de.quadled.nowbar.livesync.FLASH_TOGGLE"
         const val ACTION_STOP = "de.quadled.nowbar.livesync.FLASH_STOP"
 
         var isOn = false
@@ -95,19 +89,6 @@ class FlashlightService : Service() {
         fun stop(ctx: Context) {
             val i = Intent(ctx, FlashlightService::class.java).apply { action = ACTION_STOP }
             ctx.startForegroundService(i)
-        }
-
-        fun toggle(ctx: Context) {
-            val target = !isOn
-            start(ctx)
-            // Service kurz nach Start setzen lassen
-            ctx.startForegroundService(Intent(ctx, FlashlightService::class.java).apply {
-                putExtra("target_state", target)
-                action = ACTION_UPDATE
-            })
-            // Direkt setzen
-            val running = ctx as? FlashlightService
-            running?.setFlashlight(target)
         }
     }
 }

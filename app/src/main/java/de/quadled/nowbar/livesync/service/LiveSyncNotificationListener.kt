@@ -23,7 +23,13 @@ class LiveSyncNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        instance = this
         Log.i(TAG, "Notification-Listener verbunden")
+    }
+
+    override fun onListenerDisconnected() {
+        instance = null
+        super.onListenerDisconnected()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -31,6 +37,8 @@ class LiveSyncNotificationListener : NotificationListenerService() {
         if (!AppPreferences.masterEnabled) return
         if (sbn.packageName == packageName) return // niemals sich selbst spiegeln
         if (!AppPreferences.isAppAllowed(sbn.packageName)) return
+        // Gruppen-Zusammenfassungen (z.B. "3 neue Nachrichten") waeren doppelt
+        if (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         if (!sbn.isClearable && !isOngoingMedia(sbn)) {
             // System-/Dauer-Notifications ueberspringen, ausser Media-Player
             return
@@ -52,7 +60,7 @@ class LiveSyncNotificationListener : NotificationListenerService() {
         sbn ?: return
         if (sbn.packageName == packageName) return
         // Capsule entfernen sobald Original weg ist
-        LiveUpdateManager.cancelMirrorFor(this, sbn)
+        LiveUpdateManager.cancelMirror(this, sbn.key)
     }
 
     private fun isOngoingMedia(sbn: StatusBarNotification): Boolean {
@@ -61,5 +69,23 @@ class LiveSyncNotificationListener : NotificationListenerService() {
 
     companion object {
         private const val TAG = "LiveSyncNL"
+
+        @Volatile
+        private var instance: LiveSyncNotificationListener? = null
+
+        /** true bei Dauer-Notifications wie Musik-Playern: die bleiben nach dem Klick. */
+        fun isPersistent(key: String): Boolean = try {
+            instance?.getActiveNotifications(arrayOf(key))?.firstOrNull()?.isClearable == false
+        } catch (e: RuntimeException) {
+            false
+        }
+
+        fun dismissOriginal(key: String) {
+            try {
+                instance?.cancelNotification(key)
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "Original konnte nicht entfernt werden", e)
+            }
+        }
     }
 }

@@ -93,19 +93,17 @@
             </intent-filter>
         </service>
 
-        <!-- Wrapper-Receiver fuer Capsule-Klicks: sendet Original-Intent + cancelt Capsule -->
-        <receiver
-            android:name=".receiver.CapsuleClickReceiver"
-            android:exported="false" />
+        <!-- Capsule-Klick: oeffnet die Original-App, dann weg -->
+        <activity
+            android:name=".CapsuleClickActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Receiver fuer "Weggewischt"-Events der gespiegelten Capsules -->
         <receiver
             android:name=".receiver.CapsuleDeleteReceiver"
-            android:exported="false" />
-
-        <!-- Flashlight-Toggle Receiver -->
-        <receiver
-            android:name=".receiver.FlashlightToggleReceiver"
             android:exported="false" />
 
         <!-- OTP-Code Auto-Copy aus Notifications -->

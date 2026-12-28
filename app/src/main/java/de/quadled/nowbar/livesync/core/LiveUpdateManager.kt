@@ -5,28 +5,27 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import de.quadled.nowbar.livesync.CapsuleClickActivity
 import de.quadled.nowbar.livesync.LiveSyncApp
 import de.quadled.nowbar.livesync.R
-import de.quadled.nowbar.livesync.receiver.CapsuleClickReceiver
 import de.quadled.nowbar.livesync.receiver.CapsuleDeleteReceiver
 
 /**
- * Baut und verwaltet die gespiegelten Live-Update-Notifications (Now Bar Capsules).
- *
- * Kern-Features:
- *  - setOngoing + "promoted ongoing" damit One UI die Notification in die Now Bar packt
- *  - Klick auf Capsule: wird ueber CapsuleClickReceiver gewrapped, der zuerst das
- *    ORIGINAL contentIntent der gespiegelten Notification ausloest (also z.B. WhatsApp
- *    im richtigen Chat aufmacht) und DANN die Spiegel-Capsule selbst cancelt.
- *  - Weggewischt durch den User: CapsuleDeleteReceiver loggt + cancelt auch im eigenen
- *    State.
+ * Baut die gespiegelten Capsules. Der Key der Original-Notification ist zugleich
+ * der Tag der Capsule, dadurch sind beide eindeutig verknuepft.
  */
 object LiveUpdateManager {
 
-    /** Eigene IDs fuer gespiegelte Notifications (abgeleitet vom Original-Key) */
-    fun mirrorId(sbn: StatusBarNotification): Int = sbn.key.hashCode()
+    private const val MIRROR_ID = 4001
+
+    /** Bittet Android 16, die Notification als Live Update (Now Bar) anzuzeigen. */
+    fun promotedExtras() = Bundle().apply {
+        putBoolean("android.requestPromotedOngoing", true)
+    }
 
     fun mirrorFromNotification(ctx: Context, sbn: StatusBarNotification) {
         val original = sbn.notification ?: return
@@ -36,28 +35,28 @@ object LiveUpdateManager {
             ?: sbn.packageName
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
 
-        val mirrorId = mirrorId(sbn)
+        // data macht die PendingIntents pro Notification eindeutig
+        val uri = Uri.fromParts("livesync", sbn.key, null)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
-        // Original-Intent in einen Wrapper packen
-        val clickIntent = Intent(ctx, CapsuleClickReceiver::class.java).apply {
-            action = CapsuleClickReceiver.ACTION_CLICK
-            putExtra(CapsuleClickReceiver.EXTRA_MIRROR_ID, mirrorId)
-            putExtra(CapsuleClickReceiver.EXTRA_ORIGINAL_KEY, sbn.key)
-            // Original PendingIntent als Parcelable mitgeben
-            putExtra(CapsuleClickReceiver.EXTRA_ORIGINAL_INTENT, original.contentIntent)
-        }
-        val wrappedClick = PendingIntent.getBroadcast(
-            ctx, mirrorId, clickIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+        val wrappedClick = PendingIntent.getActivity(
+            ctx, 0,
+            Intent(ctx, CapsuleClickActivity::class.java).apply {
+                data = uri
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                putExtra(CapsuleClickActivity.EXTRA_KEY, sbn.key)
+                putExtra(CapsuleClickActivity.EXTRA_PACKAGE, sbn.packageName)
+                putExtra(CapsuleClickActivity.EXTRA_INTENT, original.contentIntent)
+            },
+            flags
         )
-
-        val deleteIntent = Intent(ctx, CapsuleDeleteReceiver::class.java).apply {
-            putExtra(CapsuleDeleteReceiver.EXTRA_MIRROR_ID, mirrorId)
-            putExtra(CapsuleDeleteReceiver.EXTRA_ORIGINAL_KEY, sbn.key)
-        }
         val wrappedDelete = PendingIntent.getBroadcast(
-            ctx, mirrorId + 1, deleteIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ctx, 0,
+            Intent(ctx, CapsuleDeleteReceiver::class.java).apply {
+                data = uri
+                putExtra(CapsuleDeleteReceiver.EXTRA_KEY, sbn.key)
+            },
+            flags
         )
 
         val builder = NotificationCompat.Builder(ctx, LiveSyncApp.CHANNEL_MIRROR)
@@ -68,6 +67,7 @@ object LiveUpdateManager {
             .setDeleteIntent(wrappedDelete)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .addExtras(promotedExtras())
             .setShowWhen(true)
             .setWhen(sbn.postTime)
 
@@ -77,28 +77,13 @@ object LiveUpdateManager {
             builder.setLargeIcon(iconToBitmap(appIcon))
         } catch (_: Exception) { /* ignorieren */ }
 
-        val notification = builder.build()
-
-        // Android 16: promoted ongoing fuer Now Bar
-        try {
-            val field = Notification::class.java.getDeclaredField("FLAG_PROMOTED_ONGOING")
-            val flag = field.getInt(null)
-            notification.flags = notification.flags or flag
-        } catch (_: Exception) {
-            // Fallback: nur ongoing + silent
-        }
-
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(mirrorId, notification)
+        nm.notify(sbn.key, MIRROR_ID, builder.build())
     }
 
-    fun cancelMirror(ctx: Context, mirrorId: Int) {
+    fun cancelMirror(ctx: Context, key: String) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.cancel(mirrorId)
-    }
-
-    fun cancelMirrorFor(ctx: Context, sbn: StatusBarNotification) {
-        cancelMirror(ctx, mirrorId(sbn))
+        nm.cancel(key, MIRROR_ID)
     }
 
     private fun iconToBitmap(drawable: android.graphics.drawable.Drawable): android.graphics.Bitmap {
