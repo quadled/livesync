@@ -141,7 +141,13 @@ object LiveUpdateManager {
         val appIcon = runCatching {
             iconToBitmap(ctx.packageManager.getApplicationIcon(sbn.packageName))
         }.getOrNull()
-        appIcon?.let { builder.setLargeIcon(it) }
+        original.getLargeIcon()?.let { builder.setLargeIcon(it) }
+        // Samsungs Karte zeigt das kleine Icon in Farbe, also dasselbe Bild wie beim Original.
+        // Neben der Uhr bleibt das einfarbige Symbol (chipIcon).
+        if (SamsungNowBar.enabled && appIcon != null) {
+            runCatching { SourceIcon.build(ctx, original, appIcon) }.getOrNull()
+                ?.let { builder.setSmallIcon(IconCompat.createWithBitmap(it)) }
+        }
         // Hintergrund des kleinen Icons in der Farbe der App
         val color = appIcon?.let { SamsungNowBar.colorOf(it) } ?: Color.DKGRAY
         builder.setColor(color)
