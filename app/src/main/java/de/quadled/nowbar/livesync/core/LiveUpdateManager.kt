@@ -204,11 +204,12 @@ object LiveUpdateManager {
         }
     }
 
-    /** Keys aller Originale, deren Capsule gerade angezeigt wird. */
-    fun mirroredKeys(ctx: Context): List<String> =
+    /** Key des Originals -> Zeitpunkt, seit dem die Capsule angezeigt wird. */
+    fun mirrored(ctx: Context): Map<String, Long> =
         ctx.getSystemService(NotificationManager::class.java).activeNotifications
             .filter { it.id == MIRROR_ID }
-            .mapNotNull { it.tag }
+            .mapNotNull { sbn -> sbn.tag?.let { it to sbn.postTime } }
+            .toMap()
 
     fun cancelMirror(ctx: Context, key: String) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

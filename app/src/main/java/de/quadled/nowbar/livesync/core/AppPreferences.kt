@@ -42,6 +42,17 @@ object AppPreferences {
         allowedPackages = set
     }
 
+    /** Original nach kurzer Zeit entfernen, nur die Capsule bleibt. */
+    var hideOriginal: Boolean
+        get() = prefs.getBoolean("hide_original", false)
+        set(value) = prefs.edit().putBoolean("hide_original", value).apply()
+
+    /** Keys der Originale, die LiveSync selbst entfernt hat. Gespeichert, damit deren
+     *  Capsules auch einen Neustart der App ueberleben. */
+    var hiddenKeys: Set<String>
+        get() = prefs.getStringSet("hidden_keys", emptySet())?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet("hidden_keys", value).apply()
+
     var flashlightEnabled: Boolean
         get() = prefs.getBoolean(KEY_FLASHLIGHT, false)
         set(value) = prefs.edit().putBoolean(KEY_FLASHLIGHT, value).apply()

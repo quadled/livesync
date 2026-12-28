@@ -87,6 +87,8 @@ fun HomeScreen(
                 onClick = onOpenCapsules
             )
 
+            HideOriginalCard()
+
             NowBarCard()
 
             UpdateCard()
