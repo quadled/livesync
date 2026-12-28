@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiveSync</string>
+
+    <!-- Tile -->
+    <string name="tile_label">LiveSync</string>
+    <string name="tile_label_on">LiveSync an</string>
+    <string name="tile_label_off">LiveSync aus</string>
+
+    <!-- Kanaele -->
+    <string name="channel_mirror_name">Gespiegelte Benachrichtigungen</string>
+    <string name="channel_mirror_desc">Benachrichtigungen die als Live-Update in der Now Bar gezeigt werden</string>
+    <string name="channel_own_name">Eigene Capsules</string>
+    <string name="channel_own_desc">Taschenlampe, Netzwerk-Geschwindigkeit und andere eigene Live-Updates</string>
+    <string name="channel_keepalive_name">Dienst-Status</string>
+    <string name="channel_keepalive_desc">Haelt die App im Hintergrund damit Live-Updates zuverlaessig funktionieren</string>
+
+    <!-- Keep-Alive -->
+    <string name="keepalive_title">LiveSync aktiv</string>
+    <string name="keepalive_text">Benachrichtigungen werden in die Now Bar gespiegelt</string>
+
+    <!-- Home Screen -->
+    <string name="home_master_title">LiveSync aktiv</string>
+    <string name="home_master_desc">Spiegelt Benachrichtigungen in die Now Bar und steuert die eigenen Capsules</string>
+    <string name="home_apps_title">Apps auswaehlen</string>
+    <string name="home_apps_desc">Fuer welche Apps sollen Benachrichtigungen gespiegelt werden</string>
+    <string name="home_capsules_title">Eigene Capsules</string>
+    <string name="home_capsules_desc">Taschenlampe, Netzwerk, OTP-Codes</string>
+    <string name="home_footer">LiveSync von Quadled. Eine saubere, deutsche Alternative zu LiveBridge.</string>
+
+    <!-- Berechtigung -->
+    <string name="perm_title">Zugriff auf Benachrichtigungen benoetigt</string>
+    <string name="perm_desc">Damit LiveSync Benachrichtigungen in die Now Bar spiegeln kann, braucht die App Zugriff auf eingehende Benachrichtigungen. Keine Daten verlassen dein Geraet.</string>
+    <string name="perm_button">Jetzt freigeben</string>
+
+    <!-- Apps-Liste -->
+    <string name="apps_title">Apps zum Spiegeln</string>
+    <string name="apps_search">Suchen</string>
+
+    <!-- Capsules -->
+    <string name="capsules_title">Eigene Capsules</string>
+    <string name="cap_flashlight_title">Taschenlampe</string>
+    <string name="cap_flashlight_desc">Zeigt eine Taschenlampen-Capsule in der Now Bar. Klick toggelt das Licht, die Capsule bleibt.</string>
+    <string name="cap_netspeed_title">Netzwerk-Geschwindigkeit</string>
+    <string name="cap_netspeed_desc">Zeigt Download- und Upload-Geschwindigkeit live in der Now Bar.</string>
+    <string name="cap_otp_title">Codes automatisch kopieren</string>
+    <string name="cap_otp_desc">Erkennt OTP-Codes in Benachrichtigungen und kopiert sie direkt in die Zwischenablage.</string>
+
+    <!-- Flashlight-Service -->
+    <string name="flashlight_title">Taschenlampe</string>
+    <string name="flashlight_on">An - zum Ausschalten tippen</string>
+    <string name="flashlight_off">Aus - zum Einschalten tippen</string>
+
+    <!-- Netspeed-Service -->
+    <string name="netspeed_title">Netzwerk</string>
+
+    <!-- Theme Name -->
+    <string name="theme_name" translatable="false">Theme.LiveSync</string>
+</resources>

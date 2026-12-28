@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".LiveSyncApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.LiveSync"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.LiveSync">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Notification Listener: liest alle Notifications und spiegelt sie in die Now Bar -->
+        <service
+            android:name=".service.LiveSyncNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Keep-Alive damit die App nicht gekillt wird -->
+        <service
+            android:name=".service.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Haelt den Notification-Listener aktiv damit Live-Updates in der Now Bar zuverlaessig funktionieren." />
+        </service>
+
+        <!-- Taschenlampen-Capsule -->
+        <service
+            android:name=".service.FlashlightService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Zeigt die Taschenlampe als Live-Update in der Now Bar." />
+        </service>
+
+        <!-- Netzwerk-Speed Capsule -->
+        <service
+            android:name=".service.NetworkSpeedService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Zeigt die aktuelle Netzwerkgeschwindigkeit in der Now Bar." />
+        </service>
+
+        <!-- Quick Settings Tile zum schnellen Toggle -->
+        <service
+            android:name=".service.LiveSyncTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Wrapper-Receiver fuer Capsule-Klicks: sendet Original-Intent + cancelt Capsule -->
+        <receiver
+            android:name=".receiver.CapsuleClickReceiver"
+            android:exported="false" />
+
+        <!-- Receiver fuer "Weggewischt"-Events der gespiegelten Capsules -->
+        <receiver
+            android:name=".receiver.CapsuleDeleteReceiver"
+            android:exported="false" />
+
+        <!-- Flashlight-Toggle Receiver -->
+        <receiver
+            android:name=".receiver.FlashlightToggleReceiver"
+            android:exported="false" />
+
+        <!-- OTP-Code Auto-Copy aus Notifications -->
+        <receiver
+            android:name=".receiver.OtpCopyReceiver"
+            android:exported="false" />
+
+    </application>
+</manifest>
