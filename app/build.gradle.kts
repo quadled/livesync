@@ -19,6 +19,11 @@ android {
         versionName = "1.1.$buildNumber"
     }
 
+    // Fester Pfad: Android sucht den Debug-Schluessel sonst je nach System woanders
+    System.getenv("LIVESYNC_KEYSTORE")?.let { path ->
+        signingConfigs.getByName("debug").storeFile = file(path)
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

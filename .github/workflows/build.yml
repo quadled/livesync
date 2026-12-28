@@ -64,13 +64,15 @@ jobs:
           fi
 
       - name: Build APK
-        run: ./gradlew assembleRelease --stacktrace
+        run: LIVESYNC_KEYSTORE="$HOME/.android/debug.keystore" ./gradlew assembleRelease --stacktrace
 
       - name: APK pruefen
         run: |
           cp app/build/outputs/apk/release/app-release.apk LiveSync.apk
           CERT=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs LiveSync.apk | grep -m1 SHA-256)
           echo "::notice::$CERT"
+          KEY=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 'SHA256:' | sed 's/.*SHA256: //; s/://g' | tr A-F a-f)
+          echo "$CERT" | grep -q "$KEY" || { echo "::error::APK ist nicht mit dem gespeicherten Schluessel signiert"; exit 1; }
 
       - name: Release fuer den In-App-Updater
         if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
