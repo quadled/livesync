@@ -13,7 +13,7 @@
     <string name="channel_own_name">Eigene Capsules</string>
     <string name="channel_own_desc">Taschenlampe, Netzwerk-Geschwindigkeit und andere eigene Live-Updates</string>
     <string name="channel_keepalive_name">Dienst-Status</string>
-    <string name="channel_keepalive_desc">Haelt die App im Hintergrund damit Live-Updates zuverlaessig funktionieren</string>
+    <string name="channel_keepalive_desc">Hält die App im Hintergrund damit Live-Updates zuverlässig funktionieren</string>
 
     <!-- Keep-Alive -->
     <string name="keepalive_title">LiveSync aktiv</string>
@@ -22,20 +22,37 @@
     <!-- Home Screen -->
     <string name="home_master_title">LiveSync aktiv</string>
     <string name="home_master_desc">Spiegelt Benachrichtigungen in die Now Bar und steuert die eigenen Capsules</string>
-    <string name="home_apps_title">Apps auswaehlen</string>
-    <string name="home_apps_desc">Fuer welche Apps sollen Benachrichtigungen gespiegelt werden</string>
+    <string name="home_apps_title">Apps auswählen</string>
+    <string name="home_apps_desc">Für welche Apps sollen Benachrichtigungen gespiegelt werden</string>
     <string name="home_capsules_title">Eigene Capsules</string>
     <string name="home_capsules_desc">Taschenlampe, Netzwerk, OTP-Codes</string>
     <string name="home_footer">LiveSync von Quadled. Eine saubere, deutsche Alternative zu LiveBridge.</string>
 
     <!-- Berechtigung -->
-    <string name="perm_title">Zugriff auf Benachrichtigungen benoetigt</string>
-    <string name="perm_desc">Damit LiveSync Benachrichtigungen in die Now Bar spiegeln kann, braucht die App Zugriff auf eingehende Benachrichtigungen. Keine Daten verlassen dein Geraet.</string>
+    <string name="perm_title">Zugriff auf Benachrichtigungen benötigt</string>
+    <string name="perm_desc">Damit LiveSync Benachrichtigungen in die Now Bar spiegeln kann, braucht die App Zugriff auf eingehende Benachrichtigungen. Keine Daten verlassen dein Gerät.</string>
     <string name="perm_button">Jetzt freigeben</string>
 
     <!-- Apps-Liste -->
     <string name="apps_title">Apps zum Spiegeln</string>
-    <string name="apps_search">Suchen</string>
+    <string name="apps_search">App suchen</string>
+    <string name="apps_clear">Suche leeren</string>
+    <string name="apps_count">%1$d ausgewählt</string>
+    <string name="apps_system">System-Apps</string>
+    <string name="apps_all">Alle auswählen</string>
+    <string name="apps_none">Alle abwählen</string>
+    <string name="apps_empty">Keine App gefunden</string>
+    <string name="back">Zurück</string>
+
+    <!-- Updater -->
+    <string name="update_version">Version %1$s</string>
+    <string name="update_auto">Sucht beim Öffnen automatisch nach Updates</string>
+    <string name="update_current">Du hast die neueste Version</string>
+    <string name="update_check">Suchen</string>
+    <string name="update_available">%1$s ist da</string>
+    <string name="update_install">Jetzt aktualisieren</string>
+    <string name="update_downloading">Lädt herunter … %1$d %%</string>
+    <string name="update_installing">Wird installiert …</string>
 
     <!-- Capsules -->
     <string name="capsules_title">Eigene Capsules</string>

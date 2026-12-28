@@ -2,9 +2,17 @@ name: Build LiveSync APK
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
+    branches: [main]
   workflow_dispatch:
+  # Haelt den Schluessel im Cache (GitHub loescht ihn nach 7 Tagen ohne Nutzung).
+  # Kein pull_request-Trigger: fremde PRs koennten sonst den Schluessel auslesen.
+  schedule:
+    - cron: '17 3 */3 * *'
+
+permissions:
+  contents: write
+
+concurrency: build
 
 jobs:
   build:
@@ -44,19 +52,31 @@ jobs:
           path: ~/.android/debug.keystore
           key: livesync-debug-keystore-v1
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Schluessel anlegen falls noetig
+        run: |
+          KS=~/.android/debug.keystore
+          mkdir -p ~/.android
+          if [ ! -f "$KS" ]; then
+            echo "::warning::Neuer Signatur-Schluessel, App muss einmal neu installiert werden"
+            keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10950 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: LiveSync-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+      - name: Build APK
+        run: ./gradlew assembleRelease --stacktrace
 
-      - name: Create Release (nur bei Tag-Push)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: app/build/outputs/apk/debug/app-debug.apk
-          generate_release_notes: true
+      - name: APK pruefen
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk LiveSync.apk
+          CERT=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs LiveSync.apk | grep -m1 SHA-256)
+          echo "::notice::$CERT"
+
+      - name: Release fuer den In-App-Updater
+        if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --format=%b > notes.txt
+          gh release create "build-$GITHUB_RUN_NUMBER" LiveSync.apk --target "$GITHUB_SHA" \
+            --title "LiveSync 1.1.$GITHUB_RUN_NUMBER" --notes-file notes.txt --latest

@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Auf GitHub zaehlt die Build-Nummer hoch, daran erkennt die App neue Versionen
+val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
+
 android {
     namespace = "de.quadled.nowbar.livesync"
     compileSdk = 36
@@ -12,8 +15,8 @@ android {
         applicationId = "de.quadled.nowbar.livesync"
         minSdk = 36
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = buildNumber
+        versionName = "1.1.$buildNumber"
     }
 
     buildFeatures {
@@ -31,7 +34,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Gleicher Schluessel wie bisher, damit Updates drueber installiert werden koennen
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -42,6 +48,7 @@ dependencies {
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

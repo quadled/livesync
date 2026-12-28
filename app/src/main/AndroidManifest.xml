@@ -15,6 +15,10 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- In-App-Updater -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -109,6 +113,10 @@
         <!-- OTP-Code Auto-Copy aus Notifications -->
         <receiver
             android:name=".receiver.OtpCopyReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".update.InstallReceiver"
             android:exported="false" />
 
     </application>

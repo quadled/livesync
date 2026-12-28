@@ -13,8 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.quadled.nowbar.livesync.R
 import de.quadled.nowbar.livesync.core.AppPreferences
+import de.quadled.nowbar.livesync.update.Updater
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,7 +29,13 @@ fun HomeScreen(
     var master by remember { mutableStateOf(AppPreferences.masterEnabled) }
     var listener by remember { mutableStateOf(isListenerEnabled()) }
 
-    LaunchedEffect(Unit) { listener = isListenerEnabled() }
+    // Auch beim Zurueckkommen aus den Einstellungen neu pruefen
+    LifecycleResumeEffect(Unit) {
+        listener = isListenerEnabled()
+        master = AppPreferences.masterEnabled
+        Updater.check(manual = false)
+        onPauseOrDispose { }
+    }
 
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.app_name)) })
@@ -78,6 +86,8 @@ fun HomeScreen(
                 subtitle = stringResource(R.string.home_capsules_desc),
                 onClick = onOpenCapsules
             )
+
+            UpdateCard()
 
             Spacer(Modifier.height(24.dp))
             Text(
