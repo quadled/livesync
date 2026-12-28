@@ -84,7 +84,7 @@ class NetworkSpeedService : Service() {
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addExtras(LiveUpdateManager.promotedExtras())
+            .addExtras(LiveUpdateManager.promotedExtras(down))
             .build()
     }
 

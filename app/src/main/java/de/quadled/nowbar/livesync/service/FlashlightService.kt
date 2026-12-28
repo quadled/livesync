@@ -51,7 +51,7 @@ class FlashlightService : Service() {
             .setContentIntent(toggleIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addExtras(LiveUpdateManager.promotedExtras())
+            .addExtras(LiveUpdateManager.promotedExtras(if (isOn) "An" else "Aus"))
             .build()
     }
 

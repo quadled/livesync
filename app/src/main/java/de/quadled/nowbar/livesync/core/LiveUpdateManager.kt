@@ -9,8 +9,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.IconCompat
 import de.quadled.nowbar.livesync.CapsuleClickActivity
 import de.quadled.nowbar.livesync.LiveSyncApp
+import de.quadled.nowbar.livesync.MainActivity
 import de.quadled.nowbar.livesync.R
 import de.quadled.nowbar.livesync.receiver.CapsuleDeleteReceiver
 
@@ -22,10 +24,43 @@ object LiveUpdateManager {
 
     private const val MIRROR_ID = 4001
 
-    /** Bittet Android 16, die Notification als Live Update (Now Bar) anzuzeigen. */
-    fun promotedExtras() = Bundle().apply {
+    private const val TEST_ID = 4002
+
+    /**
+     * Bittet Android 16, die Notification als Live Update anzuzeigen.
+     *
+     * Der Samsung-Schluessel "automation" sorgt ab One UI 8.5 dafuer, dass die Now Bar
+     * normale Android-Live-Updates beachtet. "ongoingActivityNoti.style" absichtlich NICHT
+     * setzen, sonst gilt wieder Samsungs feste App-Liste.
+     */
+    fun promotedExtras(chipText: String? = null) = Bundle().apply {
         putBoolean("android.requestPromotedOngoing", true)
+        putBoolean("android.ongoingActivityNoti.automation", true)
+        if (!chipText.isNullOrBlank()) putString(Notification.EXTRA_SHORT_CRITICAL_TEXT, chipText)
     }
+
+    fun postTest(ctx: Context) {
+        val open = PendingIntent.getActivity(
+            ctx, 0, Intent(ctx, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(ctx, LiveSyncApp.CHANNEL_MIRROR)
+            .setSmallIcon(R.drawable.ic_tile)
+            .setContentTitle(ctx.getString(R.string.test_title))
+            .setContentText(ctx.getString(R.string.test_text))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setTimeoutAfter(30_000)
+            .addExtras(promotedExtras("Test"))
+            .build()
+        ctx.getSystemService(NotificationManager::class.java).notify(TEST_ID, notification)
+    }
+
+    /** null = die Test-Notification kam gar nicht an. */
+    fun isTestPromoted(ctx: Context): Boolean? =
+        ctx.getSystemService(NotificationManager::class.java).activeNotifications
+            .firstOrNull { it.id == TEST_ID }
+            ?.let { it.notification.flags and Notification.FLAG_PROMOTED_ONGOING != 0 }
 
     fun mirrorFromNotification(ctx: Context, sbn: StatusBarNotification) {
         val original = sbn.notification ?: return
@@ -67,9 +102,13 @@ object LiveUpdateManager {
             .setDeleteIntent(wrappedDelete)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addExtras(promotedExtras())
+            .addExtras(promotedExtras(title))
             .setShowWhen(true)
             .setWhen(sbn.postTime)
+
+        // Kleines Icon der Original-App, damit man in der Statusleiste sieht, woher es kommt
+        runCatching { original.smallIcon?.let { IconCompat.createFromIcon(ctx, it) } }
+            .getOrNull()?.let { builder.setSmallIcon(it) }
 
         // Icon der Original-App uebernehmen wenn moeglich
         try {

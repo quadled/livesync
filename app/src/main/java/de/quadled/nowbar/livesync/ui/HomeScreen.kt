@@ -87,6 +87,8 @@ fun HomeScreen(
                 onClick = onOpenCapsules
             )
 
+            NowBarCard()
+
             UpdateCard()
 
             Spacer(Modifier.height(24.dp))
