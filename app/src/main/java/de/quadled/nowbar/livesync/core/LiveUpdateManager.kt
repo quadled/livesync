@@ -36,7 +36,7 @@ object LiveUpdateManager {
     fun promotedExtras(chipText: String? = null) = Bundle().apply {
         putBoolean("android.requestPromotedOngoing", true)
         putBoolean("android.ongoingActivityNoti.automation", true)
-        if (!chipText.isNullOrBlank()) putString(Notification.EXTRA_SHORT_CRITICAL_TEXT, chipText)
+        if (!chipText.isNullOrBlank()) putString("android.shortCriticalText", chipText)
     }
 
     fun postTest(ctx: Context) {
