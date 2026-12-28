@@ -11,5 +11,6 @@ object OneUi {
     val label: String? = version?.let { "${it / 10_000}.${it / 100 % 100}" }
 
     /** Vor 8.5 laesst Samsung fremde Apps nur ueber die Entwickleroptionen zu. */
-    val needsDeveloperOption: Boolean = version != null && version < 80_500
+    val needsDeveloperOption: Boolean =
+        !SamsungNowBar.enabled && version != null && version < 80_500
 }

@@ -87,7 +87,12 @@ class NetworkSpeedService : Service() {
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addExtras(LiveUpdateManager.promotedExtras(down))
+            .addExtras(
+                LiveUpdateManager.ownExtras(
+                    this, getString(R.string.netspeed_title), "\u2b07 $down   \u2b06 $up",
+                    down, R.drawable.ic_network, 0xFF00796B.toInt()
+                )
+            )
             .build()
     }
 

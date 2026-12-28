@@ -122,7 +122,13 @@ class FlashlightService : Service() {
             .setGroup("own:flashlight")
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
             .setOngoing(true)
-            .addExtras(LiveUpdateManager.promotedExtras(if (isOn) "An" else "Aus"))
+            .addExtras(
+                LiveUpdateManager.ownExtras(
+                    this, getString(R.string.flashlight_title), getString(text),
+                    if (isOn) "An" else "Aus", R.drawable.ic_flashlight,
+                    if (isOn) 0xFFB26A00.toInt() else 0xFF455A64.toInt(), hasActions = true
+                )
+            )
             .build()
     }
 

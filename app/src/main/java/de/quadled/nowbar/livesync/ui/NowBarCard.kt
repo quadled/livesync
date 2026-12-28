@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import de.quadled.nowbar.livesync.R
 import de.quadled.nowbar.livesync.core.LiveUpdateManager
 import de.quadled.nowbar.livesync.core.OneUi
+import de.quadled.nowbar.livesync.core.SamsungNowBar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -48,7 +49,7 @@ fun NowBarCard() {
                 Text(stringResource(R.string.nowbar_devoption), style = MaterialTheme.typography.bodySmall)
             }
             // One UI vor 8.5 meldet hier immer "aus", auch wenn es funktioniert
-            if (!allowed && !OneUi.needsDeveloperOption) {
+            if (!allowed && !OneUi.needsDeveloperOption && !SamsungNowBar.enabled) {
                 Text(stringResource(R.string.nowbar_denied), style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { openPromotionSettings(ctx) }) {
                     Text(stringResource(R.string.nowbar_allow))
@@ -63,6 +64,7 @@ fun NowBarCard() {
                     val promoted = LiveUpdateManager.isTestPromoted(ctx)
                     result = when {
                         promoted == null -> R.string.nowbar_blocked
+                        SamsungNowBar.enabled -> R.string.nowbar_sent_samsung
                         promoted -> R.string.nowbar_ok
                         OneUi.needsDeveloperOption -> R.string.nowbar_sent
                         else -> R.string.nowbar_not_promoted

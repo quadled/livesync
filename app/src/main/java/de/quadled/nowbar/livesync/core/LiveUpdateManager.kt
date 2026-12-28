@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
@@ -36,8 +38,22 @@ object LiveUpdateManager {
      */
     fun promotedExtras(chipText: String? = null) = Bundle().apply {
         putBoolean("android.requestPromotedOngoing", true)
-        putBoolean("android.ongoingActivityNoti.automation", true)
+        if (!SamsungNowBar.enabled) putBoolean("android.ongoingActivityNoti.automation", true)
         if (!chipText.isNullOrBlank()) putString("android.shortCriticalText", chipText)
+    }
+
+    /** Extras fuer LiveSyncs eigene Capsules (Taschenlampe, Netzwerk, Test). */
+    fun ownExtras(
+        ctx: Context, title: String, text: String, chip: String,
+        iconRes: Int, color: Int, hasActions: Boolean = false
+    ) = promotedExtras(chip).apply {
+        if (SamsungNowBar.enabled) {
+            putAll(
+                SamsungNowBar.extras(
+                    title, text, chip, color, Icon.createWithResource(ctx, iconRes), hasActions
+                )
+            )
+        }
     }
 
     fun postTest(ctx: Context) {
@@ -52,7 +68,12 @@ object LiveUpdateManager {
             .setContentIntent(open)
             .setOngoing(true)
             .setTimeoutAfter(30_000)
-            .addExtras(promotedExtras("Test"))
+            .addExtras(
+                ownExtras(
+                    ctx, ctx.getString(R.string.test_title), ctx.getString(R.string.test_text),
+                    "Test", R.drawable.ic_tile, 0xFF3B6EFF.toInt()
+                )
+            )
             .build()
         ctx.getSystemService(NotificationManager::class.java).notify(TEST_ID, notification)
     }
@@ -116,11 +137,29 @@ object LiveUpdateManager {
         runCatching { original.smallIcon?.let { IconCompat.createFromIcon(ctx, it) } }
             .getOrNull()?.let { builder.setSmallIcon(it) }
 
-        // Icon der Original-App uebernehmen wenn moeglich
-        try {
-            val appIcon = ctx.packageManager.getApplicationIcon(sbn.packageName)
-            builder.setLargeIcon(iconToBitmap(appIcon))
-        } catch (_: Exception) { /* ignorieren */ }
+        val appIcon = runCatching {
+            iconToBitmap(ctx.packageManager.getApplicationIcon(sbn.packageName))
+        }.getOrNull()
+        appIcon?.let { builder.setLargeIcon(it) }
+
+        // Knoepfe der Original-App mitnehmen, z.B. "Antworten" und "Als gelesen markieren"
+        val actions = original.actions.orEmpty().mapNotNull {
+            runCatching { NotificationCompat.Action.Builder.fromAndroidAction(it).build() }.getOrNull()
+        }
+        actions.forEach { builder.addAction(it) }
+
+        if (SamsungNowBar.enabled) {
+            builder.addExtras(
+                SamsungNowBar.extras(
+                    title = title,
+                    text = text,
+                    chip = chipText(appName),
+                    color = appIcon?.let { SamsungNowBar.colorOf(it) } ?: Color.DKGRAY,
+                    icon = original.smallIcon,
+                    hasActions = actions.isNotEmpty()
+                )
+            )
+        }
 
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(sbn.key, MIRROR_ID, builder.build())

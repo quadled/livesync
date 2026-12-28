@@ -51,6 +51,7 @@
     <string name="nowbar_ok">Android hat den Test als Live-Update angenommen. Er sollte jetzt 30 Sekunden in der Now Bar stehen.</string>
     <string name="nowbar_not_promoted">Der Test kam an, aber Android zeigt ihn nur als normale Benachrichtigung.</string>
     <string name="nowbar_sent">Test gesendet. Steht oben neben der Uhr „Test“, klappt alles. Sonst bitte die Entwickleroption prüfen.</string>
+    <string name="nowbar_sent_samsung">Test gesendet. Oben neben der Uhr sollte jetzt eine blaue Pille mit „Test“ stehen.</string>
     <string name="nowbar_blocked">Der Test kam nicht an. Bitte Benachrichtigungen für LiveSync erlauben.</string>
     <string name="test_title">LiveSync Test</string>
     <string name="test_text">Wenn du das in der Now Bar siehst, klappt alles</string>

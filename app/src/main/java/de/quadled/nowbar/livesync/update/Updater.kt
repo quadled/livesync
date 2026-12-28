@@ -107,7 +107,7 @@ object Updater {
             val code = json.getString("tag_name").removePrefix("build-").toIntOrNull() ?: return null
             val assets = json.getJSONArray("assets")
             val url = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .firstOrNull { it.getString("name").endsWith(".apk") }
+                .firstOrNull { it.getString("name") == BuildConfig.UPDATE_ASSET }
                 ?.getString("browser_download_url") ?: return null
             return Update(code, json.optString("name"), json.optString("body").trim(), url)
         } finally {

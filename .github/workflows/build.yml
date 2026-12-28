@@ -68,7 +68,8 @@ jobs:
 
       - name: APK pruefen
         run: |
-          cp app/build/outputs/apk/release/app-release.apk LiveSync.apk
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk LiveSync.apk
+          cp app/build/outputs/apk/samsung/release/app-samsung-release.apk Samsung-LiveSync.apk
           CERT=$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs LiveSync.apk | grep -m1 SHA-256)
           echo "::notice::$CERT"
           KEY=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep -m1 'SHA256:' | sed 's/.*SHA256: //; s/://g' | tr A-F a-f)
@@ -80,5 +81,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git log -1 --format=%b > notes.txt
-          gh release create "build-$GITHUB_RUN_NUMBER" LiveSync.apk --target "$GITHUB_SHA" \
+          gh release create "build-$GITHUB_RUN_NUMBER" LiveSync.apk Samsung-LiveSync.apk --target "$GITHUB_SHA" \
             --title "LiveSync 1.1.$GITHUB_RUN_NUMBER" --notes-file notes.txt --latest

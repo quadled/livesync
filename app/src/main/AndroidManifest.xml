@@ -34,6 +34,11 @@
         android:theme="@style/Theme.LiveSync"
         android:supportsRtl="true">
 
+        <!-- Meldet die App bei Samsungs Now Bar an -->
+        <meta-data
+            android:name="com.samsung.android.support.ongoing_activity"
+            android:value="true" />
+
         <activity
             android:name=".MainActivity"
             android:label="@string/app_name"

@@ -24,6 +24,24 @@ android {
         signingConfigs.getByName("debug").storeFile = file(path)
     }
 
+    flavorDimensions += "variant"
+    productFlavors {
+        create("standard") {
+            dimension = "variant"
+            buildConfigField("boolean", "SAMSUNG_BRIDGE", "false")
+            buildConfigField("String", "UPDATE_ASSET", "\"LiveSync.apk\"")
+        }
+        // Samsungs Now Bar prueft den Paketnamen. Wie LiveBridge nutzt diese Version
+        // deshalb den Namen einer App von Samsungs Liste. Kann nicht neben LiveBridge
+        // (Samsung) oder der App KakaoNavi installiert sein.
+        create("samsung") {
+            dimension = "variant"
+            applicationId = "com.locnall.KimGiSa"
+            buildConfigField("boolean", "SAMSUNG_BRIDGE", "true")
+            buildConfigField("String", "UPDATE_ASSET", "\"Samsung-LiveSync.apk\"")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
