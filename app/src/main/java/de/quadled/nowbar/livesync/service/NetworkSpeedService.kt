@@ -78,6 +78,7 @@ class NetworkSpeedService : Service() {
         )
         return NotificationCompat.Builder(this, LiveSyncApp.CHANNEL_OWN)
             .setSmallIcon(R.drawable.ic_network)
+            .setColor(0xFF00796B.toInt())
             .setContentTitle(getString(R.string.netspeed_title))
             .setContentText("\u2b07 $down   \u2b06 $up")
             .setContentIntent(settings)

@@ -113,6 +113,7 @@ class FlashlightService : Service() {
         }
         return NotificationCompat.Builder(this, LiveSyncApp.CHANNEL_OWN)
             .setSmallIcon(R.drawable.ic_flashlight)
+            .setColor(if (isOn) 0xFFB26A00.toInt() else 0xFF455A64.toInt())
             .setContentTitle(getString(R.string.flashlight_title))
             .setContentText(getString(text))
             .setContentIntent(toggle)

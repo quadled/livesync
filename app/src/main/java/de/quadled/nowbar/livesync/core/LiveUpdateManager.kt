@@ -68,6 +68,7 @@ object LiveUpdateManager {
             .setContentIntent(open)
             .setOngoing(true)
             .setTimeoutAfter(30_000)
+            .setColor(0xFF3B6EFF.toInt())
             .addExtras(
                 ownExtras(
                     ctx, ctx.getString(R.string.test_title), ctx.getString(R.string.test_text),
@@ -141,6 +142,9 @@ object LiveUpdateManager {
             iconToBitmap(ctx.packageManager.getApplicationIcon(sbn.packageName))
         }.getOrNull()
         appIcon?.let { builder.setLargeIcon(it) }
+        // Hintergrund des kleinen Icons in der Farbe der App
+        val color = appIcon?.let { SamsungNowBar.colorOf(it) } ?: Color.DKGRAY
+        builder.setColor(color)
 
         // Knoepfe der Original-App mitnehmen, z.B. "Antworten" und "Als gelesen markieren"
         val actions = original.actions.orEmpty().mapNotNull {
@@ -154,7 +158,7 @@ object LiveUpdateManager {
                     title = title,
                     text = text,
                     chip = chipText(appName),
-                    color = appIcon?.let { SamsungNowBar.colorOf(it) } ?: Color.DKGRAY,
+                    color = color,
                     icon = original.smallIcon,
                     hasActions = actions.isNotEmpty()
                 )

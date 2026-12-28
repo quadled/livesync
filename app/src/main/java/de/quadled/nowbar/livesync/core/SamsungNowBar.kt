@@ -26,6 +26,8 @@ object SamsungNowBar {
         hasActions: Boolean
     ) = Bundle().apply {
         putInt(P + "style", 1)
+        // Zeigt das kleine Icon (z.B. Snapchat-Geist) statt des LiveSync-Logos
+        putBoolean("android.showSmallIcon", true)
         putCharSequence(P + "primaryInfo", title)
         if (text.isNotBlank()) putCharSequence(P + "secondaryInfo", text)
         putCharSequence(P + "chipExpandedText", chip)
